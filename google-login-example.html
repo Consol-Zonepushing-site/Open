@@ -1,0 +1,36 @@
+<!-- Add Google Identity Services script in your GitHub Pages index.html head. -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<!-- Example markup: use your real Google OAuth Web Client ID. -->
+<div id="g_id_onload"
+     data-client_id="YOUR_GOOGLE_OAUTH_WEB_CLIENT_ID"
+     data-callback="handleGoogleCredential"
+     data-auto_prompt="false"></div>
+<div class="g_id_signin" data-type="standard" data-theme="filled_black"></div>
+
+<script>
+  // Set this to your deployed backend URL, e.g. https://your-api.example.com
+  const API_BASE = "https://YOUR-BACKEND-HOST";
+
+  async function handleGoogleCredential(response) {
+    const result = await fetch(`${API_BASE}/auth/google`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ credential: response.credential })
+    });
+    const data = await result.json();
+    if (!result.ok) return alert(data.error || "Google sign-in failed");
+    const otp = prompt("Enter the 6-digit OTP sent to the owner Gmail");
+    if (!otp) return;
+    const verify = await fetch(`${API_BASE}/auth/verify-otp`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "bctechnoopyt@gmail.com", otp })
+    });
+    const verified = await verify.json();
+    if (!verify.ok) return alert(verified.error || "OTP verification failed");
+    alert("Owner verified. Load your protected admin dashboard now.");
+  }
+</script>
